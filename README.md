@@ -1,6 +1,16 @@
 # LOOPLINE EXPRESS 🚂
 
-**Mini Rail Tycoon** — un jeu de navigateur 2D/3D où une petite locomotive fait tourner une boucle ferroviaire. Conduis, livre, améliore, recommence avec une nouvelle ligne.
+**Mini Rail Tycoon — V3 3D Diorama** : un jeu de navigateur avec une maquette ferroviaire 3D détaillée. Conduis, livre, améliore, recommence avec une nouvelle ligne.
+
+## Version 3 — refonte graphique 3D
+
+- Locomotive diesel industrielle jaune avec cabine vitrée, bogies à trois essieux, phares, grilles, marchepieds et attelages.
+- Wagons séparés et détaillés, avec versions voyageurs et fret.
+- Voie sur ballast texturé, rails métalliques, traverses en bois et plaques de fixation.
+- Végétation forestière variée, arbres conifères et feuillus, buissons et relief de diorama.
+- Éclairage PBR, ombres haute résolution, caméra de maquette en trois-quarts.
+- Roues animées en fonction du déplacement du train.
+- La boucle de jeu, les sauvegardes, les contrats et les commandes sont conservés.
 
 ## Version 2 — correctif de démarrage
 

@@ -67,3 +67,19 @@ test('the optional 3D locomotive has a safe default before train construction', 
   assert.ok(declaration < firstTrainBuild, 'The optional GLB variable must exist before the first train build');
   assert.match(game, /if\(importedLocomotive\) return importedLocomotive\.clone\(true\);/);
 });
+
+
+test('V3 uses a detailed diesel train and a textured miniature track', () => {
+  assert.match(game, /V3 yellow diesel locomotive/);
+  assert.match(game, /function addBox/);
+  assert.match(game, /function makeWagon/);
+  assert.match(game, /const bed=new THREE\\.Mesh\\(new THREE\\.TubeGeometry\\(railPath/);
+  assert.match(game, /const stoneInstances=new THREE\\.InstancedMesh/);
+  assert.match(game, /const grassTexture=/);
+  assert.match(html, /V3 · DIORAMA FERROVIAIRE 3D/);
+});
+
+test('the V3 train wheels rotate while the locomotive follows the loop', () => {
+  assert.match(game, /car\\.userData\\.wheels\\?\\.forEach\\(wheel=>\\{wheel\\.rotation\\.x=wheelSpin;\\}\\)/);
+  assert.match(game, /wheelSpin=distance\\*railLength/);
+});

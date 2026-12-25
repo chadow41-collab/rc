@@ -86,6 +86,26 @@ function addTree(x,z,scale=1,variant=0){
 [[-8,-5,.9,0],[-8,2,.8,1],[-7,6,1.05,0],[-3,7,.8,1],[3,7,.92,0],[7,5,.85,1],[8,1,1,0],[8,-5,.86,1],[-3,-8,.9,1],[3,-8,.75,0]].forEach(v=>addTree(...v));
 function addHill(x,z,rx,rz,height,color){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(color));hill.position.set(x,height*.16-.1,z);hill.scale.set(rx,height,rz);hill.castShadow=true;hill.receiveShadow=true;scene.add(hill);}
 addHill(-12,-7,4,3,2.8,0xa7c99a);addHill(12,-7,4,3,2.2,0xb7d2a3);addHill(-12,7,5,4,2.7,0x93bd91);addHill(12,8,4,3,2.4,0xa6c99b);
+function addWindmill(x,z){
+  const windmill=new THREE.Group();
+  const tower=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,1.8,7),materials.stationWall);tower.position.y=.9;tower.castShadow=true;tower.receiveShadow=true;windmill.add(tower);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(.38,.48,7),materials.coral);roof.position.y=1.96;roof.castShadow=true;windmill.add(roof);
+  const rotor=new THREE.Group();rotor.position.set(0,2.08,.27);
+  for(let i=0;i<4;i++){const blade=new THREE.Mesh(new THREE.BoxGeometry(.14,.92,.07),materials.cream);blade.position.y=.52;blade.rotation.z=i*Math.PI/2;blade.castShadow=true;rotor.add(blade);}
+  const hub=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),materials.gold);rotor.add(hub);
+  windmill.add(rotor);windmill.position.set(x,0,z);scene.add(windmill);windmillRotors.push(rotor);
+}
+function addBalloon(x,y,z){
+  const group=new THREE.Group();
+  const envelope=new THREE.Mesh(new THREE.SphereGeometry(.58,14,12),materials.coral);envelope.scale.set(.84,1.12,.84);envelope.position.y=.78;envelope.castShadow=true;group.add(envelope);
+  for(const yy of [.45,.85,1.2]){const band=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,6,20),materials.gold);band.position.y=yy;band.scale.set(.84,1,1);group.add(band);}
+  const ropes=new THREE.Group();
+  for(const xx of [-.2,.2])for(const zz of [-.16,.16]){const rope=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.48,5),materials.trunk);rope.position.set(xx,.08,zz);ropes.add(rope);}
+  group.add(ropes);
+  const basket=new THREE.Mesh(new THREE.BoxGeometry(.38,.25,.36),materials.trunk);basket.position.y=-.23;group.add(basket);
+  group.position.set(x,y,z);scene.add(group);balloonActors.push({group,baseY:y,phase:x*.7+z});
+}
+addWindmill(7,-6.5);addBalloon(-7,4.7,-4.2);
 function makeLocomotive(){
   if(importedLocomotive) return importedLocomotive.clone(true);
   const g=new THREE.Group();
@@ -136,10 +156,20 @@ new GLTFLoader().load('./assets/loopline-locomotive.glb',(gltf)=>{
 },undefined,()=>{ /* no optional GLB: keep the built-in locomotive */ });
 
 const floatingEffects=[];
+const windmillRotors=[];
+const balloonActors=[];
 function addDeliveryPop(t,amount,perfect=false){
   const frame=pathFrame(t),g=new THREE.Group();
   const dot=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),(perfect?materials.gold:materials.lamp).clone());dot.position.y=.28;g.add(dot);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,6,24),(perfect?materials.gold:materials.cream).clone());ring.position.y=.28;g.add(ring);
+  const tagCanvas=document.createElement('canvas');tagCanvas.width=384;tagCanvas.height=112;
+  const tagCtx=tagCanvas.getContext('2d');
+  tagCtx.fillStyle=perfect?'#f2bf65':'#fff4d8';tagCtx.beginPath();tagCtx.roundRect(8,8,368,96,26);tagCtx.fill();
+  tagCtx.fillStyle='#21483c';tagCtx.font='700 54px Manrope,sans-serif';tagCtx.textAlign='center';tagCtx.textBaseline='middle';
+  tagCtx.fillText('+'+Math.round(amount)+' ¢',192,57);
+  const tagTexture=new THREE.CanvasTexture(tagCanvas);tagTexture.colorSpace=THREE.SRGBColorSpace;
+  const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTexture,transparent:true,depthWrite:false}));
+  tag.position.y=1.08;tag.scale.set(1.3,.38,1);g.add(tag);
   g.position.copy(frame.p);scene.add(g);floatingEffects.push({group:g,born:performance.now(),duration:900});
 }
 function playTone(freq=520,duration=.08){
@@ -172,7 +202,7 @@ function handleStop(index){
   state.credits+=reward;state.totalCoins+=reward;state.passengers+=delivered;state.deliveries+=delivered;
   if(index===0&&distance>1){state.laps++;state.bestLaps=Math.max(state.bestLaps,state.laps);showToast('TOUR COMPLET  +'+reward+' ¢');playTone(600,.09);}
   else{showToast(stationLabels[index]+'  +'+reward+' ¢');playTone(360+index*90,.07);}
-  addDeliveryPop(STOP_MARKS[index],reward);checkMission();save();
+  addDeliveryPop(STOP_MARKS[index],reward);checkMission();save();renderHud();
 }
 function doBoost(){
   const now=performance.now();if(now<boostCooldownUntil||paused||!started)return;
@@ -192,6 +222,7 @@ function doPrestige(){
   distance=0;stationPointer=0;nextStopAt=STOP_MARKS[0];rebuildTrain();save();renderHud();showToast('NOUVELLE LIGNE OUVERTE  +'+earned+' ✦');playTone(740,.2);
 }
 function renderHud(){
+  const level=Math.max(1,Math.floor(state.totalCoins/450)+1);$('level').textContent=level.toString();
   $('credits').textContent=Math.floor(state.credits).toLocaleString('fr-FR');$('stars').textContent=state.stars.toLocaleString('fr-FR');$('laps').textContent=state.laps.toString();$('passengers').textContent=state.passengers.toLocaleString('fr-FR');$('combo').textContent='×'+(state.combo+1);
   $('speed-level').textContent=state.speed;$('wagon-level').textContent=state.wagons;$('signal-level').textContent=state.signals;
   $('speed-cost').textContent=state.speed>=12?'MAX':upgradeCost('speed').toLocaleString('fr-FR');$('wagon-cost').textContent=state.wagons>=4?'MAX':upgradeCost('wagon').toLocaleString('fr-FR');$('signal-cost').textContent=upgradeCost('signal').toLocaleString('fr-FR');
@@ -224,6 +255,10 @@ function updateEffects(now){
 }
 function updateMeter(now){
   const phase=((now/1000)*.34)%1;$('meter-needle').style.left=(phase*100)+'%';
+  $('next-stop').textContent=stationLabels[stationPointer]||stationLabels[0];
+  const travelSpeed=.034*(1+state.speed*.115+state.stars*.12)*(now<boostUntil?2.05:1);
+  const seconds=Math.max(1,Math.ceil((nextStopAt-distance)/Math.max(.001,travelSpeed)));
+  $('next-stop-distance').textContent=seconds+' s';
   const ready=phase>=.42&&phase<=.60;$('boost-hint').textContent=now<boostCooldownUntil?'RECHARGE…':ready?'ZONE PARFAITE !':'VISE LA ZONE VERTE';
   $('boost-button').disabled=now<boostCooldownUntil||paused||!started;
   $('boost-button').classList.toggle('boost-active',now<boostUntil);
@@ -237,7 +272,7 @@ function animate(now){
       nextStopAt=stationPointer===0?Math.floor(nextStopAt)+1+STOP_MARKS[0]:Math.floor(nextStopAt)+STOP_MARKS[stationPointer];
     }
   }
-  setTrainPositions();updateEffects(now);updateMeter(now);if(now-lastSaved>5000)save();renderer.render(scene,camera);
+  setTrainPositions();updateEffects(now);windmillRotors.forEach(rotor=>{rotor.rotation.z+=dt*.32;});balloonActors.forEach(actor=>{actor.group.position.y=actor.baseY+Math.sin(now/1450+actor.phase)*.13;});updateMeter(now);if(now-lastSaved>5000)save();renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
 function resize(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));}

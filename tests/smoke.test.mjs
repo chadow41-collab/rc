@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const [html, game] = await Promise.all([
+  readFile(new URL('../index.html', import.meta.url), 'utf8'),
+  readFile(new URL('../main.js', import.meta.url), 'utf8')
+]);
+
+test('the game HTML exposes every element read by the gameplay script', () => {
+  const referencedIds = [...game.matchAll(/\$\('([^']+)'\)/g)].map((match) => match[1]);
+  const missing = [...new Set(referencedIds)].filter((id) => !new RegExp('id=["\\']' + id + '["\\']').test(html));
+  assert.deepEqual(missing, [], 'Missing HTML element IDs: ' + missing.join(', '));
+});
+
+test('the page loads the Three.js renderer and the game module', () => {
+  assert.match(html, /"three":\s*"https:\/\/cdn\.jsdelivr\.net\/npm\/three@/);
+  assert.match(html, /<script type="module" src="\.\/main\.js"><\/script>/);
+  assert.match(game, /new THREE\.WebGLRenderer/);
+});
+
+test('the core repeatable progression loop stays wired', () => {
+  for (const feature of ['function handleStop', 'function doBoost', 'function buyUpgrade', 'function checkMission', 'function doPrestige', 'function save']) {
+    assert.ok(game.includes(feature), 'Missing game feature: ' + feature);
+  }
+  assert.match(game, /localStorage\.setItem\(SAVE_KEY/);
+});
+
+test('keyboard and touch controls are present', () => {
+  assert.match(html, /id="boost-button"/);
+  assert.match(game, /event\.code==='Space'/);
+  assert.match(game, /addEventListener\('click',doBoost\)/);
+});

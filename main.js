@@ -16,6 +16,7 @@ function loadState(){
   }catch{return freshState();}
 }
 let state=loadState(),distance=0,boostUntil=0,boostCooldownUntil=0,toastTimeout=0,lastSaved=0,started=Boolean(state.started),paused=false,audioContext=null,trainCars=[],lastFrame=0,stationPointer=0,nextStopAt=STOP_MARKS[0];
+let importedLocomotive = null; // Optional GLB override; the procedural engine is the safe default.
 const canvas=$('world');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});}

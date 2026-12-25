@@ -2,6 +2,19 @@
 
 **Mini Rail Tycoon** — un jeu de navigateur 2D/3D où une petite locomotive fait tourner une boucle ferroviaire. Conduis, livre, améliore, recommence avec une nouvelle ligne.
 
+## Version 1 jouable
+
+La V1 comprend une boucle de jeu complète et rejouable :
+
+- Circuit 3D low-poly avec locomotive, wagons, quatre gares et décor animé (moulin et montgolfière).
+- Train automatique : chaque gare livre des voyageurs et crédite la caisse.
+- Bonus de timing : touche **BOOST** dans la zone verte pour augmenter la vitesse, gagner des crédits et maintenir un combo.
+- Progression : niveau, prochaine gare et estimation du prochain arrêt visibles en jeu.
+- Atelier : améliorations de locomotive, wagons et signalisation.
+- Contrats successifs, score personnel et prestige après 12 tours.
+- Sauvegarde locale de la progression dans le navigateur.
+- Interface tactile et commandes clavier, pause et son activable/désactivable.
+
 ## Jouer
 
 Le jeu est un site statique. Ouvre simplement index.html avec un serveur HTTP local ou publie le dépôt sur GitHub Pages.

@@ -46,3 +46,13 @@ test('the low-poly world includes animated ambience and visible reward popups', 
   assert.match(game, /function addBalloon/);
   assert.match(game, /tagCtx\.fillText\('\+'\+Math\.round\(amount\)\+' ¢'/);
 });
+
+
+test('animated scenery is initialized before its first object is added', () => {
+  const rotorDeclaration = game.indexOf('const windmillRotors=[]');
+  const rotorCreation = game.indexOf('addWindmill(7,-6.5)');
+  const balloonDeclaration = game.indexOf('const balloonActors=[]');
+  const balloonCreation = game.indexOf('addBalloon(-7,4.7,-4.2)');
+  assert.ok(rotorDeclaration >= 0 && rotorDeclaration < rotorCreation);
+  assert.ok(balloonDeclaration >= 0 && balloonDeclaration < balloonCreation);
+});

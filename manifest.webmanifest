@@ -1,13 +1,18 @@
 {
-  "name": "LOOPLINE EXPRESS — Mini Rail Tycoon",
+  "name": "LOOPLINE EXPRESS V3 — 3D Rail Diorama",
   "short_name": "LOOPLINE",
-  "description": "Conduis, livre, améliore.",
+  "description": "Miniature ferroviaire 3D : conduis, livre, améliore.",
   "lang": "fr",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#102a2a",
   "theme_color": "#102a2a",
   "icons": [
-    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }

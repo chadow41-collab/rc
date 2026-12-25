@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#102a2a" />
+  <meta name="description" content="LOOPLINE EXPRESS — conduis, livre, améliore. Un mini jeu ferroviaire 2D/3D." />
+  <title>LOOPLINE EXPRESS — Mini Rail Tycoon</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game">
+    <canvas id="world" aria-label="Vue 3D de la ligne ferroviaire"></canvas>
+    <div class="world-wash" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Loopline Express, accueil">
+        <span class="brand-mark">↗</span>
+        <span class="brand-copy"><small>MINI RAIL TYCOON</small><strong>LOOPLINE <em>EXPRESS</em></strong></span>
+      </a>
+      <div class="resources" aria-live="polite">
+        <div class="resource-pill"><span class="resource-icon coin-icon">¢</span><span><small>CRÉDITS</small><strong id="credits">35</strong></span></div>
+        <div class="resource-pill star-pill"><span class="resource-icon star-icon">✦</span><span><small>NOUVELLES LIGNES</small><strong id="stars">0</strong></span></div>
+        <button class="icon-button" id="sound-button" aria-label="Activer ou couper le son" title="Son (M)">♫</button>
+      </div>
+    </header>
+
+    <main class="hud">
+      <aside class="panel workshop-panel">
+        <div class="panel-heading"><div><span class="eyebrow">ATELIER 01 / DÉPÔT</span><h1>Ton train,<br /><span>tes règles.</span></h1></div><span class="live-dot" title="Ligne en service"></span></div>
+        <p class="panel-intro">Chaque arrêt rapporte. Chaque amélioration accélère la tournée.</p>
+        <div class="upgrade-list">
+          <button class="upgrade-card" data-upgrade="speed"><span class="upgrade-icon speed-icon">↗</span><span class="upgrade-copy"><strong>Locomotive</strong><small>Plus de vitesse par tour</small><small class="level-line">NIV. <b id="speed-level">0</b></small></span><span class="upgrade-price"><b id="speed-cost">45</b><small>¢</small></span></button>
+          <button class="upgrade-card" data-upgrade="wagon"><span class="upgrade-icon wagon-icon">▰</span><span class="upgrade-copy"><strong>Wagons</strong><small>Plus de voyageurs livrés</small><small class="level-line">NIV. <b id="wagon-level">0</b></small></span><span class="upgrade-price"><b id="wagon-cost">65</b><small>¢</small></span></button>
+          <button class="upgrade-card" data-upgrade="signal"><span class="upgrade-icon signal-icon">✳</span><span class="upgrade-copy"><strong>Signalisation</strong><small>Bonus sur chaque livraison</small><small class="level-line">NIV. <b id="signal-level">0</b></small></span><span class="upgrade-price"><b id="signal-cost">90</b><small>¢</small></span></button>
+        </div>
+        <div class="workshop-foot"><span class="tiny-led"></span><span>AMÉLIORATIONS PERMANENTES SUR CETTE LIGNE</span></div>
+      </aside>
+
+      <section class="center-hud">
+        <div class="route-pill"><span class="route-pip"></span><span id="route-name">LIGNE 01 · PRAIRIE</span><span class="route-status">EN SERVICE</span></div>
+        <div class="loop-stats">
+          <div><small>TOURS</small><strong id="laps">0</strong></div><span class="stat-divider"></span>
+          <div><small>VOYAGEURS</small><strong id="passengers">0</strong></div><span class="stat-divider"></span>
+          <div><small>COMBO</small><strong id="combo">×1</strong></div>
+        </div>
+        <div class="boost-panel">
+          <div class="boost-heading"><span>BOOST DE DÉPART</span><span id="boost-hint">VISE LA ZONE VERTE</span></div>
+          <div class="timing-meter" id="timing-meter" aria-label="Jauge de timing"><span class="meter-zone"></span><span class="meter-needle" id="meter-needle"></span></div>
+          <button class="boost-button" id="boost-button"><span class="boost-symbol">⚡</span><span><strong>BOOST !</strong><small>ESPACE / TAP</small></span><span class="boost-key">↵</span></button>
+        </div>
+      </section>
+
+      <aside class="panel contract-panel">
+        <div class="contract-top"><span class="eyebrow">CONTRAT EN COURS</span><span class="contract-stamp">BONNE ROUTE</span></div>
+        <div class="mission-icon">✦</div>
+        <h2 id="mission-title">Première tournée</h2>
+        <p id="mission-copy">Effectue 3 tours complets pour valider ton contrat.</p>
+        <div class="mission-progress"><span id="mission-bar"></span></div>
+        <div class="mission-count"><strong id="mission-count">0 / 3</strong><span>PROGRESSION</span></div>
+        <div class="contract-reward"><span>RÉCOMPENSE</span><strong id="mission-reward">+120 ¢</strong></div>
+        <div class="contract-divider"></div>
+        <div class="record-row"><span>MEILLEUR SCORE</span><strong id="best-laps">0 TOURS</strong></div>
+        <div class="record-row"><span>LIVRAISONS</span><strong id="deliveries">0</strong></div>
+        <button class="new-line-button" id="new-line-button" hidden>✦ NOUVELLE LIGNE <small>PRESTIGE</small></button>
+      </aside>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="bottom-left"><span class="status-pulse"></span><span id="status-label">LE TRAIN EST EN ROUTE</span></div>
+      <div class="bottom-actions">
+        <button class="bottom-button" id="pause-button"><span id="pause-symbol">Ⅱ</span> <span id="pause-label">PAUSE</span></button>
+        <button class="bottom-button reset-button" id="reset-button">↺ <span>RECOMMENCER</span></button>
+      </div>
+      <div class="bottom-right">FAIT POUR LES PETITES PAUSES <span>✦</span></div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <section class="overlay" id="start-overlay">
+      <div class="start-card">
+        <div class="start-kicker"><span class="route-pip"></span> UN PETIT VOYAGE COMMENCE</div>
+        <div class="start-logo">LOOPLINE<br /><span>EXPRESS</span></div>
+        <p>Un train. Une boucle. Des dizaines d'améliorations.<br />Fais tourner ta petite ligne et transforme-la en réseau.</p>
+        <div class="how-to-play">
+          <div><b>01</b><span>Le train roule automatiquement.</span></div>
+          <div><b>02</b><span>Appuie sur BOOST dans la zone verte.</span></div>
+          <div><b>03</b><span>Livraison après livraison, améliore ton dépôt.</span></div>
+        </div>
+        <button class="start-button" id="start-button">LANCER LA LIGNE <span>→</span></button>
+        <small class="save-note">PROGRESSION SAUVEGARDÉE SUR CET APPAREIL</small>
+      </div>
+    </section>
+    <section class="overlay pause-overlay" id="pause-overlay" hidden>
+      <div class="pause-card"><span class="eyebrow">PETITE HALTE</span><h2>La ligne est en pause.</h2><p>Ton train attend tranquillement au dépôt.</p><button class="start-button" id="resume-button">REPRENDRE <span>→</span></button></div>
+    </section>
+    <div class="mobile-hint">TOUCHE <b>BOOST</b> AU BON MOMENT</div>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

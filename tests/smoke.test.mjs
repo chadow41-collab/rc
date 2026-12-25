@@ -31,3 +31,18 @@ test('keyboard and touch controls are present', () => {
   assert.match(game, /event\.code==='Space'/);
   assert.match(game, /addEventListener\('click',doBoost\)/);
 });
+
+
+test('station deliveries refresh the HUD and expose the next destination', () => {
+  assert.match(game, /addDeliveryPop\(STOP_MARKS\[index\],reward\);checkMission\(\);save\(\);renderHud\(\);/);
+  assert.match(game, /\$\('next-stop'\)\.textContent=stationLabels\[stationPointer\]/);
+  assert.match(game, /\$\('level'\)\.textContent=level\.toString\(\)/);
+  assert.match(html, /id="next-stop"/);
+  assert.match(html, /id="level"/);
+});
+
+test('the low-poly world includes animated ambience and visible reward popups', () => {
+  assert.match(game, /function addWindmill/);
+  assert.match(game, /function addBalloon/);
+  assert.match(game, /tagCtx\.fillText\('\+'\+Math\.round\(amount\)\+' ¢'/);
+});

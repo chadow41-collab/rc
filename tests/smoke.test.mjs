@@ -56,3 +56,14 @@ test('animated scenery is initialized before its first object is added', () => {
   assert.ok(rotorDeclaration >= 0 && rotorDeclaration < rotorCreation);
   assert.ok(balloonDeclaration >= 0 && balloonDeclaration < balloonCreation);
 });
+
+
+test('the optional 3D locomotive has a safe default before train construction', () => {
+  const declaration = game.indexOf('let importedLocomotive = null');
+  const locomotiveFactory = game.indexOf('function makeLocomotive');
+  const firstTrainBuild = game.indexOf('rebuildTrain();');
+  assert.ok(declaration >= 0, 'Missing safe importedLocomotive declaration');
+  assert.ok(declaration < locomotiveFactory, 'The optional GLB variable must exist before makeLocomotive');
+  assert.ok(declaration < firstTrainBuild, 'The optional GLB variable must exist before the first train build');
+  assert.match(game, /if\(importedLocomotive\) return importedLocomotive\.clone\(true\);/);
+});

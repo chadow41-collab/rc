@@ -9,7 +9,7 @@ const [html, game] = await Promise.all([
 
 test('the game HTML exposes every element read by the gameplay script', () => {
   const referencedIds = [...game.matchAll(/\$\('([^']+)'\)/g)].map((match) => match[1]);
-  const missing = [...new Set(referencedIds)].filter((id) => !new RegExp('id=["\\']' + id + '["\\']').test(html));
+  const missing = [...new Set(referencedIds)].filter((id) => !html.includes('id="' + id + '"') && !html.includes("id='" + id + "'"));
   assert.deepEqual(missing, [], 'Missing HTML element IDs: ' + missing.join(', '));
 });
 

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const SAVE_KEY='loopline-express-save-v1';
 const STOP_MARKS=[0.15,0.40,0.65,0.90];
@@ -86,6 +87,7 @@ function addTree(x,z,scale=1,variant=0){
 function addHill(x,z,rx,rz,height,color){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(color));hill.position.set(x,height*.16-.1,z);hill.scale.set(rx,height,rz);hill.castShadow=true;hill.receiveShadow=true;scene.add(hill);}
 addHill(-12,-7,4,3,2.8,0xa7c99a);addHill(12,-7,4,3,2.2,0xb7d2a3);addHill(-12,7,5,4,2.7,0x93bd91);addHill(12,8,4,3,2.4,0xa6c99b);
 function makeLocomotive(){
+  if(importedLocomotive) return importedLocomotive.clone(true);
   const g=new THREE.Group();
   const under=new THREE.Mesh(new THREE.BoxGeometry(.86,.2,1.26),materials.engineDark);under.position.y=-.12;g.add(under);
   const body=new THREE.Mesh(new THREE.BoxGeometry(.82,.47,1.22),materials.engine);body.position.y=.19;body.castShadow=true;g.add(body);
@@ -112,6 +114,27 @@ function makeWagon(index){
 }
 function rebuildTrain(){trainCars.forEach(c=>scene.remove(c));trainCars=[];const engine=makeLocomotive();scene.add(engine);trainCars.push(engine);for(let i=0;i<Math.min(1+state.wagons,5);i++){const wagon=makeWagon(i);scene.add(wagon);trainCars.push(wagon);}}
 rebuildTrain();
+
+// Optional exported GLB: if present, it replaces the procedural locomotive.
+// The fallback keeps the game fully playable when no external asset is installed.
+new GLTFLoader().load('./assets/loopline-locomotive.glb',(gltf)=>{
+  const model=gltf.scene;
+  const bounds=new THREE.Box3().setFromObject(model);
+  const size=bounds.getSize(new THREE.Vector3());
+  const center=bounds.getCenter(new THREE.Vector3());
+  if(size.x>0 && size.y>0 && size.z>0){
+    const target=new THREE.Vector3(.82,.96,1.22);
+    const scale=Math.min(target.x/size.x,target.y/size.y,target.z/size.z);
+    model.scale.setScalar(scale);
+    model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+    model.traverse((object)=>{
+      if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}
+    });
+    importedLocomotive=model;
+    rebuildTrain();
+  }
+},undefined,()=>{ /* no optional GLB: keep the built-in locomotive */ });
+
 const floatingEffects=[];
 function addDeliveryPop(t,amount,perfect=false){
   const frame=pathFrame(t),g=new THREE.Group();

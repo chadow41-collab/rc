@@ -69,6 +69,15 @@ Ces données servent de direction de conception, pas de promesse de succès. Le 
 - Le connecteur to3D disponible ici est centré sur une image fournie / un téléversement manuel. Aucun fichier image public accepté pour la conversion n'était fourni.
 - Aucun connecteur SketchUp n'est disponible dans cet environnement. Le projet reste toutefois basé sur des formats web standards et peut accueillir un GLB/GLTF exporté depuis SketchUp ou un autre outil.
 
+## Vérification
+
+~~~bash
+npm run check
+npm test
+~~~
+
+Le workflow `.github/workflows/ci.yml` exécute ces vérifications sur chaque push et pull request. Les tests contrôlent la syntaxe JavaScript, les identifiants HTML utilisés, le chargement Three.js et la présence de la boucle de progression.
+
 ## Déploiement GitHub Pages
 
 Le workflow .github/workflows/pages.yml publie le site sur GitHub Pages à chaque push sur main, dès lors que Pages est configuré pour utiliser **GitHub Actions** dans les paramètres du dépôt.

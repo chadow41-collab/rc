@@ -83,3 +83,10 @@ test('the V3 train wheels rotate while the locomotive follows the loop', () => {
   assert.ok(game.includes('car.userData.wheels?.forEach(wheel=>{wheel.rotation.x=wheelSpin;});'));
   assert.ok(game.includes('wheelSpin=distance*railLength/.145'));
 });
+
+
+test('V3 wheelsets match the 0.38 metre rail gauge', () => {
+  assert.ok(game.includes('for(const x of [-.19,.19])'));
+  assert.ok(game.includes('f.side,sign*.19'));
+  assert.equal((game.match(/for\(const x of \[-\.19,\.19\]\)/g)||[]).length, 2);
+});

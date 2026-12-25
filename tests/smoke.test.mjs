@@ -74,7 +74,7 @@ test('V3 uses a detailed diesel train and a textured miniature track', () => {
   assert.match(game, /function addBox/);
   assert.match(game, /function makeWagon/);
   assert.ok(game.includes('const bed=new THREE.Mesh(new THREE.TubeGeometry(railPath'));
-  assert.ok(game.includes('const stoneInstances=new THREE.InstancedMesh'));
+  assert.ok(game.includes('stoneInstances=new THREE.InstancedMesh'));
   assert.match(game, /const grassTexture=/);
   assert.match(html, /V3 · DIORAMA FERROVIAIRE 3D/);
 });

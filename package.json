@@ -1,9 +1,9 @@
 {
   "name": "loopline-express",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "A cozy low-poly 2D/3D rail idle game built with Three.js.",
+  "description": "A detailed 3D miniature railway idle game built with Three.js.",
   "scripts": {
     "check": "node --check main.js",
     "test": "node --test"

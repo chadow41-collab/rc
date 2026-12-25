@@ -169,7 +169,7 @@ function makeLocomotive(){
   for(const z of [-.49,0,.49]){
     const axle=new THREE.Group();axle.position.set(0,-.16,z);g.add(axle);
     addBox(axle,new THREE.BoxGeometry(.94,.13,.28),materials.navy,0,-.03,0);
-    for(const x of [-.46,.46]){
+    for(const x of [-.19,.19]){
       const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.145,.145,.12,20),materials.wheel);wheel.rotation.z=Math.PI/2;wheel.position.set(x,-.08,0);wheel.castShadow=true;axle.add(wheel);g.userData.wheels.push(wheel);
       const hub=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.132,14),materials.metal);hub.rotation.z=Math.PI/2;hub.position.set(x,-.08,0);axle.add(hub);
     }
@@ -202,7 +202,7 @@ function makeWagon(index){
   for(const z of [-.43,.43]){
     const axle=new THREE.Group();axle.position.set(0,-.12,z);g.add(axle);
     addBox(axle,new THREE.BoxGeometry(.96,.11,.22),materials.navy,0,0,0);
-    for(const x of [-.46,.46]){
+    for(const x of [-.19,.19]){
       const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.11,18),materials.wheel);wheel.rotation.z=Math.PI/2;wheel.position.set(x,-.07,0);wheel.castShadow=true;axle.add(wheel);g.userData.wheels.push(wheel);
       const hub=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.12,12),materials.metal);hub.rotation.z=Math.PI/2;hub.position.set(x,-.07,0);axle.add(hub);
     }

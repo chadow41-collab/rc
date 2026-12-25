@@ -86,6 +86,8 @@ function addTree(x,z,scale=1,variant=0){
 [[-8,-5,.9,0],[-8,2,.8,1],[-7,6,1.05,0],[-3,7,.8,1],[3,7,.92,0],[7,5,.85,1],[8,1,1,0],[8,-5,.86,1],[-3,-8,.9,1],[3,-8,.75,0]].forEach(v=>addTree(...v));
 function addHill(x,z,rx,rz,height,color){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(color));hill.position.set(x,height*.16-.1,z);hill.scale.set(rx,height,rz);hill.castShadow=true;hill.receiveShadow=true;scene.add(hill);}
 addHill(-12,-7,4,3,2.8,0xa7c99a);addHill(12,-7,4,3,2.2,0xb7d2a3);addHill(-12,7,5,4,2.7,0x93bd91);addHill(12,8,4,3,2.4,0xa6c99b);
+const windmillRotors=[];
+const balloonActors=[];
 function addWindmill(x,z){
   const windmill=new THREE.Group();
   const tower=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,1.8,7),materials.stationWall);tower.position.y=.9;tower.castShadow=true;tower.receiveShadow=true;windmill.add(tower);
@@ -156,8 +158,6 @@ new GLTFLoader().load('./assets/loopline-locomotive.glb',(gltf)=>{
 },undefined,()=>{ /* no optional GLB: keep the built-in locomotive */ });
 
 const floatingEffects=[];
-const windmillRotors=[];
-const balloonActors=[];
 function addDeliveryPop(t,amount,perfect=false){
   const frame=pathFrame(t),g=new THREE.Group();
   const dot=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),(perfect?materials.gold:materials.lamp).clone());dot.position.y=.28;g.add(dot);
